@@ -139,14 +139,29 @@ or Blob storage.
 
 ```bash
 docker buildx build --platform linux/amd64 --load -f Dockerfile.synthetic -t dashboard-synthetic .
-docker run --rm --network none dashboard-synthetic
+umask 077
+auth_dir=$(mktemp -d)
+htpasswd -nBC 10 synthetic-viewer > "$auth_dir/dashboard-auth"
+# Allow the unprivileged container user to read this file; keep its host directory private.
+chmod 0444 "$auth_dir/dashboard-auth"
+docker run --rm -p 127.0.0.1:8000:8000 \
+  --mount "type=bind,src=$auth_dir/dashboard-auth,dst=/run/secrets/aots/dashboard-auth,readonly" \
+  dashboard-synthetic
 ```
 
-Do not expose this service publicly. Verify a private authenticated access
-path and managed log sinks before deployment. nginx native error logs may
-contain request details and referrers; do not export them to shared sinks.
-When forecast metadata is empty, the operational forecast-date selector stays
-empty instead of showing fabricated dates.
+Open `http://127.0.0.1:8000/` locally and enter the login in the browser's
+prompt. Use only synthetic credentials for local tests. For hosted access,
+terminate HTTPS at ingress and forward to nginx on port 8000; do not expose
+the plaintext origin directly. Dash and the tile service bind only to
+container loopback. The only unauthenticated route is `/health`.
+
+The read-only mount must be readable by UID 65532 and contain one or more
+`username:hash` lines with bcrypt `$2b$` or `$2y$` hashes of cost 10–12.
+Usernames may be up to 128 characters and use letters, digits, `.`, `_`, `@`,
+or `-`. Mount a new file and restart the service to rotate credentials. Never
+place this file in the build context or image. nginx native errors can contain
+request and referrer details; keep them in the private runtime file, not shared
+log sinks.
 
 ## Application Features
 

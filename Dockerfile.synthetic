@@ -57,8 +57,8 @@ USER 65532:65532
 RUN --network=none --mount=type=bind,source=tests,target=/app/tests \
     python tests/smoke_synthetic_codecs.py \
     && python -m unittest discover -s tests -p test_proxy_log_privacy.py \
-        -k test_synthetic_proxy_retains_private_errors_without_exporting_canaries
+        -k test_synthetic_
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-    CMD ["python", "-c", "from http.client import HTTPConnection; c = HTTPConnection('127.0.0.1', 8000, timeout=2); c.request('GET', '/'); assert c.getresponse().status == 200; c.close(); c.request('GET', '/health'); assert c.getresponse().status == 200; c.close()"]
+    CMD ["python", "-c", "from http.client import HTTPConnection; import sys; c = HTTPConnection('127.0.0.1', 8000, timeout=2); c.request('GET', '/health'); healthy = c.getresponse().status == 200; c.close(); c = HTTPConnection('127.0.0.1', 8050, timeout=2); c.request('GET', '/'); sys.exit(not healthy or c.getresponse().status != 200)"]
 ENTRYPOINT ["/bin/bash", "/app/synthetic_entrypoint.sh"]
