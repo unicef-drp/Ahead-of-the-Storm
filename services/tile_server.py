@@ -30,7 +30,10 @@ import os
 import threading
 import time
 from functools import lru_cache
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
+
+if TYPE_CHECKING:
+    import snowflake.connector
 
 # Tile data and rendered tiles expire after this many seconds so new pipeline
 # output is served without a container restart (matches snowflake_utils TTL).
@@ -60,7 +63,6 @@ import mapbox_vector_tile
 import numpy as np
 import mercantile
 import pandas as pd
-import snowflake.connector
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -114,6 +116,8 @@ _query_lock = threading.Lock()
 
 
 def get_connection() -> snowflake.connector.SnowflakeConnection:
+    import snowflake.connector
+
     global _conn
     with _conn_lock:
         try:
@@ -152,6 +156,8 @@ def get_connection() -> snowflake.connector.SnowflakeConnection:
 
 
 def _run_query(sql: str, params: list) -> list[dict]:
+    from snowflake.connector.errors import ProgrammingError
+
     global _conn
     for attempt in range(2):
         conn = get_connection()
@@ -164,7 +170,7 @@ def _run_query(sql: str, params: list) -> list[dict]:
                     return [dict(zip(cols, row)) for row in cur.fetchall()]
                 finally:
                     cur.close()
-        except snowflake.connector.errors.ProgrammingError as exc:
+        except ProgrammingError as exc:
             if exc.errno == 390114 and attempt == 0:
                 log.info("SPCS token expired — reconnecting with fresh token…")
                 with _conn_lock:

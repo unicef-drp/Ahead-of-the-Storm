@@ -1,0 +1,15 @@
+# PyPI wheel inputs for Linux/amd64, Alpine CPython 3.14.
+# Dash/Flask HTTP and the actual local FastAPI tile renderer (not the SPCS app).
+# NumPy, Pillow, PyArrow and PyClipper are supplied by apk.synthetic.sha256.
+dash
+fastapi
+flask
+gunicorn
+# The renderer passes the 2.x default_options argument to encode().
+mapbox-vector-tile>=2,<3
+mercantile
+pandas
+python-dotenv
+shapely
+starlette
+uvicorn

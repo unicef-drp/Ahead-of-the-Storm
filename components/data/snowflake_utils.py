@@ -325,31 +325,6 @@ def get_active_countries():
 
 
 @ttl_cache(ttl_seconds=_META_TTL, maxsize=1)
-def get_lat_lons_bulk() -> pd.DataFrame:
-    """
-    Fetch LATITUDE/LONGITUDE at LEAD_TIME=0 for every storm in TC_TRACKS.
-
-    Single query replaces the N-per-storm loop used at dashboard startup.
-    Cached so repeated calls (e.g. hot-reload) hit memory instead of Snowflake.
-
-    Returns:
-        pandas.DataFrame with columns: TRACK_ID, FORECAST_TIME, latitude, longitude
-    """
-    try:
-        query = """
-        SELECT DISTINCT TRACK_ID, FORECAST_TIME, LATITUDE, LONGITUDE
-        FROM TC_TRACKS
-        WHERE LEAD_TIME = 0
-        """
-        df = _run_query(query)
-        df = df.rename(columns={'LATITUDE': 'latitude', 'LONGITUDE': 'longitude'})
-        logger.info("Loaded lat/lons for %d storm/forecast combinations in one query", len(df))
-        return df.copy()
-    except Exception as e:
-        logger.error("Error in get_lat_lons_bulk: %s", e)
-        return pd.DataFrame(columns=['TRACK_ID', 'FORECAST_TIME', 'latitude', 'longitude'])
-
-@ttl_cache(ttl_seconds=_META_TTL, maxsize=1)
 def get_snowflake_data():
     """Get hurricane metadata directly from Snowflake"""
     try:

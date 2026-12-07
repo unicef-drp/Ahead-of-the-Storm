@@ -130,6 +130,24 @@ docker build -t unicef-dash-app:latest . --platform=linux/amd64
 
 A single gunicorn worker (1 process × 8 threads) is required to avoid fork-safety issues with `snowflake-connector-python` and Dash callback-map race conditions. Do not increase `--workers` beyond 1.
 
+### Isolated synthetic dashboard (nonproduction)
+
+`Dockerfile.synthetic` packages a dedicated Dash surface and the existing
+tile renderer with generated fictitious fixtures. It does not run the
+operational dashboard pages, use external map services, or access Snowflake
+or Blob storage.
+
+```bash
+docker buildx build --platform linux/amd64 --load -f Dockerfile.synthetic -t dashboard-synthetic .
+docker run --rm --network none dashboard-synthetic
+```
+
+Do not expose this service publicly. Verify a private authenticated access
+path and managed log sinks before deployment. nginx native error logs may
+contain request details and referrers; do not export them to shared sinks.
+When forecast metadata is empty, the operational forecast-date selector stays
+empty instead of showing fabricated dates.
+
 ## Application Features
 
 The application provides three main views:

@@ -1,0 +1,64 @@
+# syntax=docker/dockerfile:1.10.0@sha256:865e5dd094beca432e8c0a1d5e1c465db5f998dca4e439981029b3b81fb39ed5
+
+# Build from this directory with BuildKit and --platform linux/amd64.
+FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS alpine
+
+FROM alpine AS apk-inputs
+ARG TARGETPLATFORM
+WORKDIR /inputs
+COPY apk.synthetic.sha256 ./
+RUN test "$TARGETPLATFORM" = linux/amd64 \
+    && mkdir -p apks/main apks/community \
+    && cd apks \
+    && while read -r _ package; do \
+        wget -q -O "$package" "https://dl-3.alpinelinux.org/alpine/v3.25/${package%/*}/x86_64/${package##*/}" \
+            || exit 1; \
+    done < ../apk.synthetic.sha256 \
+    && sha256sum -c ../apk.synthetic.sha256
+
+# Alpine's CPython and PyArrow share the distro ABI. Its Arrow and Pillow
+# link the signed system codec packages rather than carrying wheel copies.
+FROM alpine AS system
+RUN --network=none --mount=type=bind,from=apk-inputs,source=/inputs/apks,target=/apks \
+    apk add --no-cache --repositories-file /dev/null /apks/main/*.apk /apks/community/*.apk
+
+FROM system AS wheels
+WORKDIR /inputs
+COPY requirements.synthetic.txt ./
+ADD --checksum=sha256:382ff9f685ee3bc25864f820aa50505825f10f5458ffff07e30a6d96e5715cab \
+    https://files.pythonhosted.org/packages/5d/95/6b5cb3461ea5673ba0995989746db58eb18b91b54dbf331e72f569540946/pip-26.1.2-py3-none-any.whl \
+    /inputs/pip.whl
+RUN python -m zipfile -e /inputs/pip.whl /inputs/pip \
+    && PYTHONPATH=/inputs/pip python -m pip --isolated --disable-pip-version-check download \
+        --no-cache-dir --index-url https://pypi.org/simple --only-binary=:all: \
+        --no-deps --require-hashes --dest /inputs/wheels -r requirements.synthetic.txt
+
+FROM system AS python-install
+RUN --network=none --mount=type=bind,from=wheels,source=/inputs,target=/inputs \
+    python -m venv --without-pip --without-scm-ignore-files --system-site-packages /opt/aots \
+    && export PYTHONPATH=/inputs/pip \
+    && /opt/aots/bin/python -m pip --isolated --disable-pip-version-check install \
+        --no-cache-dir --no-index --no-deps --no-compile --find-links=/inputs/wheels \
+        --only-binary=:all: --require-hashes -r /inputs/requirements.synthetic.txt \
+    && /opt/aots/bin/python -m pip --isolated --disable-pip-version-check check
+
+FROM system
+WORKDIR /app
+ENV PATH=/opt/aots/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+COPY --from=python-install /opt/aots /opt/aots
+
+COPY synthetic_entrypoint.sh nginx.synthetic.conf synthetic_dashboard.py synthetic_fixture.py gunicorn_request_logging.py ./
+COPY services/synthetic_tiles.py services/tile_server.py ./services/
+
+USER 65532:65532
+# Test the same native libraries and real HTTP services shipped in this image;
+# bind-mounted tests never become runtime image contents.
+RUN --network=none --mount=type=bind,source=tests,target=/app/tests \
+    python tests/smoke_synthetic_codecs.py \
+    && python -m unittest discover -s tests -p test_proxy_log_privacy.py \
+        -k test_synthetic_proxy_retains_private_errors_without_exporting_canaries
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
+    CMD ["python", "-c", "from http.client import HTTPConnection; c = HTTPConnection('127.0.0.1', 8000, timeout=2); c.request('GET', '/'); assert c.getresponse().status == 200; c.close(); c.request('GET', '/health'); assert c.getresponse().status == 200; c.close()"]
+ENTRYPOINT ["/bin/bash", "/app/synthetic_entrypoint.sh"]

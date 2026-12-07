@@ -86,7 +86,6 @@ from components.map.map_config import map_config
 from components.data.snowflake_utils import (
     get_active_countries, get_available_wind_thresholds, get_latest_forecast_time_overall,
     get_snowflake_connection, get_envelope_data_snowflake, get_snowflake_data,
-    get_lat_lons_bulk,
     get_base_tiles, get_base_admin,
     get_active_storm_countries,
 )
@@ -96,20 +95,17 @@ ZOOM_LEVEL = 14  # tile zoom level baked into mercator CSV filenames
 
 # =============================================================================
 # SECTION 2 — STARTUP DATA LOADING
-# Three Snowflake queries run in parallel at module import time to minimise
+# Two Snowflake queries run in parallel at module import time to minimise
 # cold-start latency. Results are stored in module-level globals used by layout
 # and selector callbacks.
 # =============================================================================
 
-# Run the three independent startup queries in parallel — reduces cold-start time
-# from ~3× a single query to ~1× (they hit different tables and use separate connections).
-with ThreadPoolExecutor(max_workers=3) as _startup_pool:
+# Countries and forecasts use separate connections, so load them in parallel.
+with ThreadPoolExecutor(max_workers=2) as _startup_pool:
     _f_countries = _startup_pool.submit(get_active_countries)
     _f_metadata  = _startup_pool.submit(get_snowflake_data)
-    _f_latlons   = _startup_pool.submit(get_lat_lons_bulk)
     countries_df = _f_countries.result()
     metadata_df  = _f_metadata.result()
-    _latlon_bulk = _f_latlons.result()
 
 # =============================================================================
 # SECTION 3 — COUNTRY AND REGION CONFIGURATION
@@ -203,8 +199,7 @@ else:
 
 # =============================================================================
 # SECTION 4 — IMPACT DATA STORE AND METADATA
-# Initialise the file/blob data store and parse forecast metadata into sorted
-# date/time lists.
+# Initialise the data store and build the forecast date options.
 # =============================================================================
 
 # Metadata
@@ -226,33 +221,11 @@ ROOT_DATA_DIR = config.ROOT_DATA_DIR or "geodb"
 # Initialize data store using centralized utility
 data_store = get_data_store()
 giga_store = data_store
-# Process metadata loaded during parallel startup
-# Parse dates and times from metadata
+# Parse forecast dates from the startup metadata.
 metadata_df['DATE'] = pd.to_datetime(metadata_df['FORECAST_TIME']).dt.date
-metadata_df['TIME'] = pd.to_datetime(metadata_df['FORECAST_TIME']).dt.strftime('%H:%M')
 
-# Get unique dates and times
+# Get unique dates, newest first.
 unique_dates = sorted(metadata_df['DATE'].unique(), reverse=True)
-unique_times = sorted(metadata_df['TIME'].unique())
-
-# Get current hurricanes — latest forecast time per track
-latest = (metadata_df.assign(dt=pd.to_datetime(metadata_df["DATE"].astype(str) + " " + metadata_df["TIME"]))
-            .sort_values(["TRACK_ID","dt"])
-            .drop_duplicates("TRACK_ID", keep="last"))
-
-latest['TRACK_ID'] = latest['TRACK_ID'].astype(str)
-_latlon_bulk['TRACK_ID'] = _latlon_bulk['TRACK_ID'].astype(str)
-latest = latest.merge(_latlon_bulk[['TRACK_ID', 'FORECAST_TIME', 'latitude', 'longitude']],
-                      on=['TRACK_ID', 'FORECAST_TIME'], how='left')
-
-# Convert timestamp columns to strings for JSON serialization
-latest_clean = latest.dropna().copy()
-if 'FORECAST_TIME' in latest_clean.columns:
-    latest_clean['FORECAST_TIME'] = latest_clean['FORECAST_TIME'].astype(str)
-if 'DATE' in latest_clean.columns:
-    latest_clean['DATE'] = latest_clean['DATE'].astype(str)
-if 'TIME' in latest_clean.columns:
-    latest_clean['TIME'] = latest_clean['TIME'].astype(str)
 
 
 # =============================================================================
@@ -524,14 +497,12 @@ def update_map_view(country):
 )
 def update_forecast_dates(country, n_intervals):
     """Get available forecast dates; each worker refreshes independently via TTL cache."""
-    global metadata_df, unique_dates, unique_times
+    global metadata_df, unique_dates
     fresh = get_snowflake_data()
     if not fresh.empty:
         metadata_df = fresh
         metadata_df['DATE'] = pd.to_datetime(metadata_df['FORECAST_TIME']).dt.date
-        metadata_df['TIME'] = pd.to_datetime(metadata_df['FORECAST_TIME']).dt.strftime('%H:%M')
         unique_dates = sorted(metadata_df['DATE'].unique(), reverse=True)
-        unique_times = sorted(metadata_df['TIME'].unique())
 
     logger.info(f"update_forecast_dates called with country: {country}, dates: {len(unique_dates)}")
 
@@ -551,17 +522,7 @@ def update_forecast_dates(country, n_intervals):
         logger.info(f"Returning {len(date_options)} date options from pre-loaded data: {date_options}")
         logger.info(f"Default date (most recent): {default_date}")
         return date_options, default_date
-    else:
-        logger.info("No metadata available, returning fallback dates")
-        # Return some fallback data for testing
-        fallback_dates = [
-            {"value": "2025-10-20", "label": "Oct 20, 2025"},
-            {"value": "2025-10-15", "label": "Oct 15, 2025"},
-            {"value": "2025-10-10", "label": "Oct 10, 2025"},
-            {"value": "2025-10-05", "label": "Oct 05, 2025"},
-            {"value": "2025-09-30", "label": "Sep 30, 2025"}
-        ]
-        return fallback_dates, fallback_dates[0]['value']
+    return [], None
 
 # Callback to update forecast times based on selected date
 @callback(
