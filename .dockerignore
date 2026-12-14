@@ -6,6 +6,7 @@ datastore/
 # Exclude development and scratch directories not needed in production
 LLM-testing/
 testing/
+tests/
 snowflake/
 snowflake_spcs/
 

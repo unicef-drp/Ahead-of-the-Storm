@@ -13,7 +13,7 @@ import dash_mantine_components as dmc
 from dash import Dash, _dash_renderer, dcc
 from dotenv import load_dotenv
 import json as _json
-from flask import send_from_directory, Response
+from flask import Response, after_this_request, send_from_directory
 from flask_compress import Compress
 
 load_dotenv()
@@ -91,6 +91,17 @@ def serve_map_static(filename):
     return resp
 
 
+def _isolate_email_response(response: Response) -> Response:
+    # Give stored HTML an opaque origin even when opened as a standalone page.
+    # Only inline email styles and embedded map images may load.
+    response.headers["Content-Security-Policy"] = (
+        "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'; "
+        "base-uri 'none'; form-action 'none'"
+    )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 @server.route("/alert-email/<track_id>/<forecast_time>/<country_code>")
 def serve_alert_email(track_id, forecast_time, country_code):
     """Serves the alert email HTML (AOTS.TC_ECMWF.ALERT_SENT_LOG.EMAIL_BODY)
@@ -100,6 +111,7 @@ def serve_alert_email(track_id, forecast_time, country_code):
     client-side `data:text/html;charset=utf-8,...` URI: alert emails embed
     base64 map images and can reach ~700KB, which a percent-encoded data:
     URI is not a reliable size for a fresh top-level navigation to carry."""
+    after_this_request(_isolate_email_response)
     from components.data.snowflake_utils import get_alert_email_body
     body = get_alert_email_body(track_id, forecast_time, country_code)
     if body is None:
@@ -114,6 +126,7 @@ def serve_warning_email(track_id, forecast_date):
     segment since a Warning has no country_code (see get_warning_email_body's
     own docstring: one shared email per (track_id, forecast_date) covering
     every affected country, not one per country)."""
+    after_this_request(_isolate_email_response)
     from components.data.snowflake_utils import get_warning_email_body
     body = get_warning_email_body(track_id, forecast_date)
     if body is None:

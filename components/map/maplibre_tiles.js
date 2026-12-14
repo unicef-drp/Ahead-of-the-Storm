@@ -76,9 +76,7 @@ function initMaplibre() {
     window._aots_mapbox_token = mapboxToken;
     var initialTiles = mapboxToken
         ? ['https://api.mapbox.com/styles/v1/mapbox/light-v11/tiles/256/{z}/{x}/{y}?access_token=' + mapboxToken]
-        : ['https://a.tile.openstreetmap.org/{z}/{x}/{y}.png',
-           'https://b.tile.openstreetmap.org/{z}/{x}/{y}.png',
-           'https://c.tile.openstreetmap.org/{z}/{x}/{y}.png'];
+        : ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
     var basemapSource = {
         'basemap-source': {
             type: 'raster',
@@ -1052,15 +1050,13 @@ function swapMaplibreBasemap(name) {
     } else if (name === 'Mapbox Dark' && token) {
         tiles = ['https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/256/{z}/{x}/{y}?access_token=' + token];
     } else if (name === 'OpenStreetMap') {
-        tiles = ['https://a.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                 'https://b.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                 'https://c.tile.openstreetmap.org/{z}/{x}/{y}.png'];
+        tiles = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
     } else if (name === 'Satellite') {
         tiles = ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'];
     } else {
         tiles = token
             ? ['https://api.mapbox.com/styles/v1/mapbox/light-v11/tiles/256/{z}/{x}/{y}?access_token=' + token]
-            : ['https://a.tile.openstreetmap.org/{z}/{x}/{y}.png'];
+            : ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
     }
     map.getSource('basemap-source').setTiles(tiles);
     console.log('[AoTS] swapMaplibreBasemap →', name);
