@@ -7,15 +7,21 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     VIRTUAL_ENV=/opt/aots-venv \
     PATH=/opt/aots-venv/bin:$PATH
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
-    python3 python3-venv curl ca-certificates libgl1 libjemalloc2 nginx \
-    && rm -rf /var/lib/apt/lists/* \
+COPY requirements.azure.apt install-azure-apt.sh /tmp/
+RUN /bin/sh /tmp/install-azure-apt.sh /tmp/requirements.azure.apt \
+    && rm /tmp/install-azure-apt.sh /tmp/requirements.azure.apt \
     && python3 -m venv "$VIRTUAL_ENV"
 WORKDIR /app
-COPY requirements.docker.txt ./
-RUN pip install --upgrade pip setuptools wheel jaraco.context \
-    && pip install -r requirements.docker.txt \
-    && python3 -m pip uninstall -y pip
+COPY requirements.docker.txt requirements.azure.lock ./
+RUN awk '/^[^[:space:]#-]/{keep=($0 ~ /^(pip|setuptools|wheel|jaraco-context|packaging)==/)} \
+         /^--/{keep=0} keep && !/^[[:space:]]*#/ {print}' requirements.azure.lock > /tmp/bootstrap.lock \
+    && python -m pip install --index-url https://pypi.org/simple --require-hashes \
+        --only-binary :all: --force-reinstall -r /tmp/bootstrap.lock \
+    && python -m pip install --index-url https://pypi.org/simple --require-hashes \
+        --no-build-isolation --check-build-dependencies -r requirements.azure.lock \
+    && python -m pip check \
+    && python -m pip uninstall -y pip \
+    && rm /tmp/bootstrap.lock
 COPY . .
 RUN mkdir -p /DataStore && chmod 755 /DataStore && chmod +x /app/entrypoint.sh
 VOLUME ["/DataStore"]
