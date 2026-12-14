@@ -1,0 +1,107 @@
+# Ubuntu 24.04 linux/amd64 APT delta from the dashboard candidate.
+# Ubuntu base OCI index: sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+# linux/amd64 manifest: sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+# Canonical snapshot: https://snapshot.ubuntu.com/ubuntu/20261214T171329Z
+# Package names and versions were taken from the two candidate transactions;
+# SHA256 values come from the snapshot indexes authenticated by the Ubuntu keyring.
+# Format: phase package architecture version sha256
+
+# 16 upgrade packages
+upgrade bsdutils amd64 1:2.39.3-9ubuntu6.7 eed5a443b29f2e55bba5ac9a7f8e2f0f54d32133a09d74cb27ea8de0a443c493
+upgrade gcc-14-base amd64 14.2.0-4ubuntu2~24.04.2 321fb3847214e0995bd59b833993bc6295cf9c9019eaeb09d31b540e12c7c69a
+upgrade gpgv amd64 2.4.4-2ubuntu17.7 d369de05cf79c8436c35ed9d795049a21a9124e2c5d48a67fcbc241ec296042a
+upgrade libblkid1 amd64 2.39.3-9ubuntu6.7 fc5c1719f0ab587554d299f8362523257fb1033aed987168d50697b95cf50562
+upgrade libc-bin amd64 2.39-0ubuntu8.13 12b06e00f91375635149b5f6a20da4bb85da6f916a57128dbb429653764fb18b
+upgrade libc6 amd64 2.39-0ubuntu8.13 e6fe66bfd5bbb40043020611458689937464965f928832128bb952deb6c4e37f
+upgrade libgcc-s1 amd64 14.2.0-4ubuntu2~24.04.2 7f73898296df2842701361260233d9938c7d3b4a8bbdf358db315ad7f156f193
+upgrade libmount1 amd64 2.39.3-9ubuntu6.7 ba2d9375c6464167172a07578e89ab7487ce2cfa8159a2fdae664563990bf47b
+upgrade libsmartcols1 amd64 2.39.3-9ubuntu6.7 d14cc8058ed0a3722294ea14019ac079b7040ab9e160bd67cb5cd04f2fd7d3ad
+upgrade libssl3t64 amd64 3.0.13-0ubuntu3.18 c2c941886904b537c1ce781eb0f6a4ff212c57daa699a1c721863693422049b9
+upgrade libstdc++6 amd64 14.2.0-4ubuntu2~24.04.2 6bbdae98df0b6ecaa52f552a6c09669f9b36421fa7f1062b364b08eef4caf82d
+upgrade libuuid1 amd64 2.39.3-9ubuntu6.7 43c6f2ea80e8042f0635ba60e1d0aae78e83a07388ac6258befc938d492379a0
+upgrade libzstd1 amd64 1.5.5+dfsg2-2ubuntu0.1 e1fde746dfc7e66f0606c2d4e2c55c8f1f430f37ac3a634680ba77e73c114bdb
+upgrade mount amd64 2.39.3-9ubuntu6.7 240ce50f6385da193e7d0b622e40b3b780bf2ba1755bf88ee6cf4709a1c53cd7
+upgrade tar amd64 1.35+dfsg-3ubuntu0.5 179af9f65a1823b510bd298b4007b7948b339c939e5e2bd48c1d441051c4d8ef
+upgrade util-linux amd64 2.39.3-9ubuntu6.7 87935e6e31f3619836c2976dfd3febf4c0f9a4a5b9c63a40adc77934f2ad5086
+
+# 80 runtime packages
+runtime ca-certificates all 20261130ubuntu0.24.04.1 6feae1120bdccd6ed2c8895b965f83868e6d9bbe02ea95a37c1546ac86608364
+runtime curl amd64 8.5.0-2ubuntu10.16 3c5ca6af64370cfb0fac85876d8025563005cbd399fcaf7e34bbde9051058ae0
+runtime iproute2 amd64 6.1.0-1ubuntu6.4 f6c91ec6dba02f8965c88f901205c7db72bc8bf38ef1fdfaaee51030dfa145ea
+runtime libbpf1 amd64 1:1.3.0-2build2 5654cbb145c2b299472cd208dd06c7dc09bf06cad4c4663fc42a865a51a0d96f
+runtime libbrotli1 amd64 1.1.0-2ubuntu0.1 70b188a86d81f30d7510aab30e25d638ed5037dded6691af1533952b71ac61de
+runtime libbsd0 amd64 0.12.1-1build1.1 f3857b0863ac5cfd4263e9bf6cfb1d4be88d5321e4070d5bc2b62b0949e6c86f
+runtime libcap2-bin amd64 1:2.66-5ubuntu2.4 a8c875e1711a7a101e995814e6500c826cb658551660ef967ec15fbda79a3997
+runtime libcurl4t64 amd64 8.5.0-2ubuntu10.16 8196381b41f0078083a2a52b43f7e7ca9b0b79e5325451bf3948e4af7693cd8d
+runtime libdrm-amdgpu1 amd64 2.4.125-1ubuntu0.1~24.04.2 aa29b7898bae596bf07e55ba178cf8d5ea698fe83688e1b34520d86010251a7a
+runtime libdrm-common all 2.4.125-1ubuntu0.1~24.04.2 0b60996bc18fa1545e60a47bb0fe1a7f360ec06fe62ba35fb8d8ba2a54e62166
+runtime libdrm-intel1 amd64 2.4.125-1ubuntu0.1~24.04.2 847195765b9ef7e7886677aeae9987aa54e496758b4e6e5a4ed2cb580b252244
+runtime libdrm2 amd64 2.4.125-1ubuntu0.1~24.04.2 4d3e858dd57be617c49d87c5ddcdb35df744a4f0a559981256ae2ba174718584
+runtime libedit2 amd64 3.1-20230828-1build1 3afbc8ddf835049dd4d88275b9d13680e4c4cdd59e191cbd63424152cc08e00e
+runtime libelf1t64 amd64 0.190-1.1ubuntu0.2 5c801e4dcaa377b8d122f55551d9a1b846c75f126608ab053636c1472b44a008
+runtime libexpat1 amd64 2.6.1-2ubuntu0.9 a0e034d5f62655f7176c888da29ce30578513d8fdfebccad7d0bc3decae224c2
+runtime libgbm1 amd64 25.2.8-0ubuntu0.24.04.5 e841e7d681bec57ffff70df1a9950e5ff42b0f6def7d1a98d7e8671b180bbbe8
+runtime libgl1 amd64 1.7.0-1build1 e2b2fadeb883f073b566ad1d7874f6702397514d258473e96152a89d4d502a09
+runtime libgl1-mesa-dri amd64 25.2.8-0ubuntu0.24.04.5 c7ed56ca57d9fd6bcc0f6d88ab98c00e22ffc55063bfcd5af726c8365c148e4c
+runtime libglvnd0 amd64 1.7.0-1build1 33f5e07c74f73c2bfb44086ae0f9e6da52acd6c104d30ffe8fd768d8253d5e82
+runtime libglx-mesa0 amd64 25.2.8-0ubuntu0.24.04.5 0bc964889cb24ecef3d241f8ee88540aea96b7dd1c811f6efcefdb04fc197129
+runtime libglx0 amd64 1.7.0-1build1 aa4953182f30abde90cb5b072e83d7286b557b325769b8686196a7bd396d8795
+runtime libgssapi-krb5-2 amd64 1.20.1-6ubuntu2.12 c55fd903e1906f38fc9ccf7ecc4f1f38c72a9a417ae2a4642cdcbfd53b3b7677
+runtime libicu74 amd64 74.2-1ubuntu3.3 8f7ffb2b03dbad52edd6244b80ea17a08c6ac72852a0755c799cfa0ad29548d0
+runtime libjemalloc2 amd64 5.3.0-2build1 0cccf7701765b5a633b964ed551c2bd1c074cad17daea8fa20a4e9cad0adb5a8
+runtime libk5crypto3 amd64 1.20.1-6ubuntu2.12 418e89e180a4869997c1e67c3a60c0288e47ff2c86da64a48acc6a2ae87a1622
+runtime libkeyutils1 amd64 1.6.3-3build1 0679f198b0128179e46cdf956fb2022c23c758664c00bc8efa0382d509683a8a
+runtime libkrb5-3 amd64 1.20.1-6ubuntu2.12 54b88e9bb6a98d6f4792948d6d87a1fdcfbcfef2b98498b59d71208c3cdf2c66
+runtime libkrb5support0 amd64 1.20.1-6ubuntu2.12 f13093e6ef78a4af392ae67106a329783b2703fa51b5b32d25f7ec335fc15f76
+runtime libldap2 amd64 2.6.10+dfsg-0ubuntu0.24.04.1 7f3f8e565401256f21d5aa562c9f92dbb63537b73aaea6283e4db5264f1598f4
+runtime libllvm20 amd64 1:20.1.2-0ubuntu1~24.04.3 f018e71c72c7a4742fb1aff9dc98b45586f42e6ea464d4918af7e3772b7f0658
+runtime libmnl0 amd64 1.0.5-2build1 5170658bf0eaf54a8c7d53061ca6b47a6cf33a83543a75fa521de7046cb7197a
+runtime libnghttp2-14 amd64 1.59.0-1ubuntu0.5 6df9ad33bf0962b5a1c290cf463920e5f1ca99a127e0084611faf8ddfa31d3c9
+runtime libpciaccess0 amd64 0.17-3ubuntu0.24.04.3 87a3b1c2a09f54d229e5e1f5424adc806e8f99bbb8aa8c8dea114b727f7a5a96
+runtime libpsl5t64 amd64 0.21.2-1.1build1 a6c85d1303ae90b6a3209d73c4f047f82c27cdc963c48adfd95dd7abca64f039
+runtime libpython3-stdlib amd64 3.12.3-0ubuntu2.1 57ebb378c59d2f9ef479bee0abc933c560878cc10e2c3af8e05d6fdb2ed63da4
+runtime libpython3.12-minimal amd64 3.12.3-1ubuntu0.18 d79b8b27a0c92f47658ee72dd5c120063dba237c7d2e54c3748496ec867b17db
+runtime libpython3.12-stdlib amd64 3.12.3-1ubuntu0.18 25749b7d11d40a3ee0b0acb8d6def294e9cdf5910a11d10ddb9a0114bfeaa1f9
+runtime libreadline8t64 amd64 8.2-4build1 563977a16df03b611f5239cc1e9a0426e86479fcc616b5c9e200ea32063119e5
+runtime librtmp1 amd64 2.4+20151223.gitfa8646d.1-2build7 967a39dbc14236d1580ede01d80fd78444668572e716734e1ac66c175052594e
+runtime libsasl2-2 amd64 2.1.28+dfsg1-5ubuntu3.2 6e9e95a9ff7b71109f059d0521663b6057e588409d76953e964276a82e06c8cb
+runtime libsasl2-modules-db amd64 2.1.28+dfsg1-5ubuntu3.2 1c45409d23646a2526f88ac894e415ea8a111e967a0f4904632b66262b3bb536
+runtime libsensors-config all 1:3.6.0-9build1 148103a436fd273dabfe0fe41dc54873df46227b59b2c7ac7339d7e2ddfd033b
+runtime libsensors5 amd64 1:3.6.0-9build1 515ed1fbe2bc99926c44fe10b1beb9c3510068c344adda334303098d669ba1e5
+runtime libsqlite3-0 amd64 3.45.1-1ubuntu2.12 37f8c86a04ede6f07344b78c1d8f49c5af06ceafd74f92f35e9db9275bef9ea4
+runtime libssh-4 amd64 0.10.6-2ubuntu0.6 f9b019abe7ccae2d618108305f2f14eec8e52377623cbee1bcb11494a93156e2
+runtime libvulkan1 amd64 1.3.275.0-1build1 ccf4fe8f4461442f27ea2494c7ae650b60bd396fec2688b0c44a27d66a222f74
+runtime libx11-6 amd64 2:1.8.7-1ubuntu0.1 9102f73477081a9a57994c80587ca9760341f644ed51bdfa46f2248083d418b3
+runtime libx11-data all 2:1.8.7-1ubuntu0.1 5cb70f7a8e7178e0bae4fd49eee49feaed623d2d821caf6ea5862b66f9e9630b
+runtime libx11-xcb1 amd64 2:1.8.7-1ubuntu0.1 5ce7093e58aaaf753ed0904351a4e07f209e0c282ee8ef4f5f7988d0b40dccc1
+runtime libxau6 amd64 1:1.0.9-1build6 e40d29f1d1a62393bacaedebe0da3d9006084152a9f7e5e029293f08ce1c5c80
+runtime libxcb-dri3-0 amd64 1.15-1ubuntu2 3d3d0e95e56ae16010a84883196b8153cba62d6831f9aaee2a68c46f20c7c004
+runtime libxcb-glx0 amd64 1.15-1ubuntu2 d07cde26c70fe92df7c327928371e495cc4570fed2d6518758a5db5715cb34c1
+runtime libxcb-present0 amd64 1.15-1ubuntu2 2e36e6557e87dbfd64df3143cbf81a4f75c3447501a545b4730511d228b0dd17
+runtime libxcb-randr0 amd64 1.15-1ubuntu2 b5cb519823a05a617b543dc9b6a9289b7648b20048244abe021caa706309835a
+runtime libxcb-shm0 amd64 1.15-1ubuntu2 229d1280d459f1ba44c22939d3f9b61d9d20932d9a646b3fe4ce50be4cdf2325
+runtime libxcb-sync1 amd64 1.15-1ubuntu2 14286795a258593259923619073e50c15345673befae2733f7b0577b07359aa8
+runtime libxcb-xfixes0 amd64 1.15-1ubuntu2 0b2ab64af92a71e3d1a35e3c819880ee28d04bfac81360df68ae8d8e9663ebd2
+runtime libxcb1 amd64 1.15-1ubuntu2 e1c6611d11ad7398326f1bf028afc34c3b14c51d917a3426b966ed4b9687fa58
+runtime libxdmcp6 amd64 1:1.1.3-0ubuntu6 bcd336fce11ce2a45f34d0f95e6980af22529f22147e8f98c156e5cee8ee42bb
+runtime libxext6 amd64 2:1.3.4-1build2 45783969a9ece9d7b7b733b8c60981584c53c6bc5ee3b42d295d2f80d1285679
+runtime libxml2 amd64 2.9.14+dfsg-1.3ubuntu3.10 c5a065f85c1e6f605741e365e40cad71c3ceb0e85e2791400bd35b8896e12ad1
+runtime libxshmfence1 amd64 1.3-1build5 bc6de4bfaf9050a8ba83d4bcfb114131b081084a7972c03417f8523d52b5c742
+runtime libxtables12 amd64 1.8.10-3ubuntu2 c94063499d1b0b336f39607107efb7de95d52a5d4e7e6a9368a5f7308f05b714
+runtime libxxf86vm1 amd64 1:1.1.4-1build4 48b2799f52b86505d2bc91dcb1bfa6536545635b9849cb693d274d934116a8da
+runtime media-types all 10.1.0 31bfb7eec55ab6d34a50ba995150e1498d4cb897714085d8025e330d3b529747
+runtime mesa-libgallium amd64 25.2.8-0ubuntu0.24.04.5 36a2813f4dc26c713a716a776fab407e49e831706960b19fd7007ef907da38eb
+runtime netbase all 6.4 8cdbc9c3dca01e660759bf9d840f72e45ac72faf5d19ca1faecacaf6a60c1a87
+runtime nginx amd64 1.24.0-2ubuntu7.23 55446abb0bdac0866b0d0d8df09cdee2ebcd575e89b985531329bf19b89615d3
+runtime nginx-common all 1.24.0-2ubuntu7.23 f42c5732fd61d6e61b4b6ff6c9b5b63809a500a5cf9664f33f038f28c17cb268
+runtime openssl amd64 3.0.13-0ubuntu3.18 613feb6d98ad1d1b11738063dd075c4d1695295f4fe62e6b28ea020bedb534cd
+runtime python3 amd64 3.12.3-0ubuntu2.1 e691b9cc40841c41bbdc50bd794c876cb1b1801306ea27b06e9a1458180df1e9
+runtime python3-minimal amd64 3.12.3-0ubuntu2.1 9ba5dd55cdcf6121c147dc5cb87403169b5933e3a56da0de57774f2ce819cf06
+runtime python3-pip-whl all 24.0+dfsg-1ubuntu1.3 4b7c50db8f261b208c1d9cde8db148c1f682cc516957b986ada5088cfcee1359
+runtime python3-setuptools-whl all 68.1.2-2ubuntu1.2 edfa94cc1f6a33af99cfaf6ebfe35dbcd9c4bdd8555b90c0d8e78479faf5c8f0
+runtime python3-venv amd64 3.12.3-0ubuntu2.1 16d50387b7656796b79e2c059d06774dfe9fe3f42808d8d50b332ceb780f508a
+runtime python3.12 amd64 3.12.3-1ubuntu0.18 c5e74c035c59dfd74179f2a3490b34095728e1f5eac43c09adf50f6e5e3f2d4b
+runtime python3.12-minimal amd64 3.12.3-1ubuntu0.18 b39f263f2d9e91a82b118b24d3ff16ddd4d1739b9c885972d52ca01185c21d2d
+runtime python3.12-venv amd64 3.12.3-1ubuntu0.18 252099298ac464b0083303796cecd34e9e37021ed3aff4f41685f59a6f6d7999
+runtime readline-common all 8.2-4build1 879bfd7f8a9bc4c0f7cdc777cdd8bc6de5f8c4a2ac80c060322a1b22f13504bb
+runtime tzdata all 2026f-0ubuntu0.24.04.1 9e6592d18ebbe2ac04f931089bb1d01836fc9702eb2514e3ad4a65eac5b50ca3
