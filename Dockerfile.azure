@@ -1,0 +1,30 @@
+# Separate App Service runtime; the Snowflake SPCS Dockerfile remains unchanged.
+FROM ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS runtime
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    VIRTUAL_ENV=/opt/aots-venv \
+    PATH=/opt/aots-venv/bin:$PATH
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+    python3 python3-venv curl ca-certificates libgl1 libjemalloc2 nginx \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv "$VIRTUAL_ENV"
+WORKDIR /app
+COPY requirements.docker.txt ./
+RUN pip install --upgrade pip setuptools wheel jaraco.context \
+    && pip install -r requirements.docker.txt \
+    && python3 -m pip uninstall -y pip
+COPY . .
+RUN mkdir -p /DataStore && chmod 755 /DataStore && chmod +x /app/entrypoint.sh
+VOLUME ["/DataStore"]
+EXPOSE 8000
+ENV PORT=8000 TILE_PORT=8001 TILE_WORKERS=1 WEB_CONCURRENCY=1 SPCS_RUN=true \
+    SPCS_TOKEN_PATH=/snowflake/session/token SNOWFLAKE_ACCOUNT="" SNOWFLAKE_HOST="" \
+    SNOWFLAKE_PORT="" SNOWFLAKE_WAREHOUSE="" SNOWFLAKE_DATABASE="" SNOWFLAKE_SCHEMA="" \
+    IMPACT_DATA_STORE=SNOWFLAKE SNOWFLAKE_STAGE_NAME="" ROOT_DATA_DIR=geodb \
+    VIEWS_DIR=aos_views MAPBOX_ACCESS_TOKEN=""
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
+    CMD curl -f http://localhost:${PORT}/ || exit 1
+CMD ["/app/entrypoint.sh"]
