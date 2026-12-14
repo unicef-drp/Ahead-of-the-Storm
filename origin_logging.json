@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "disable_existing_loggers": true,
+  "formatters": {
+    "origin": {"()": "origin_logging.OriginFormatter"}
+  },
+  "handlers": {
+    "origin": {
+      "()": "origin_logging.ConsoleHandler",
+      "formatter": "origin"
+    }
+  },
+  "root": {"level": "INFO", "handlers": ["origin"]},
+  "loggers": {
+    "gunicorn.error": {"level": "INFO", "propagate": true},
+    "gunicorn.access": {"level": "INFO", "propagate": true},
+    "uvicorn": {"level": "INFO", "propagate": true},
+    "uvicorn.access": {"propagate": false}
+  }
+}

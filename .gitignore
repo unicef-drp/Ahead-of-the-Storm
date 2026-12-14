@@ -30,6 +30,7 @@ nohup.out
 *.share
 
 !components/map/tile_palettes.json
+!origin_logging.json
 
 geodb/
 datastore/
@@ -64,4 +65,11 @@ dev.sh
 
 
 tests/
+!tests/
+tests/*
+!tests/test_basemap_urls.cjs
+!tests/test_email_response_isolation.py
+!testing/
+testing/*
+!testing/test_origin_logging.py
 experiments/
