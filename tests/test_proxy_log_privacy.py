@@ -28,20 +28,23 @@ _REFERER_CANARY = "synthetic_proxy_referer_canary"
 _AUTH_FILE = "/run/secrets/aots/dashboard-auth"
 _AUTH_USER = "synthetic-proxy-auth-canary"
 _AUTH_PASSWORD = "synthetic_proxy_auth_fixture_password"
+_WRONG_USER = "synthetic-proxy-wrong-user-canary"
 _WRONG_PASSWORD = "synthetic_proxy_auth_wrong_password"
 _HEADER_CANARY = "synthetic_proxy_other_credential_canary"
 
 
-def _basic_auth(password):
-    return "Basic " + b64encode(f"{_AUTH_USER}:{password}".encode()).decode()
+def _basic_auth(password, user=_AUTH_USER):
+    return "Basic " + b64encode(f"{user}:{password}".encode()).decode()
 
 
 _AUTHORIZATION = _basic_auth(_AUTH_PASSWORD)
 _WRONG_AUTHORIZATION = _basic_auth(_WRONG_PASSWORD)
-_PRIVATE_CANARIES = (_QUERY_CANARY, _REFERER_CANARY, _AUTH_USER, _HEADER_CANARY)
-_PASSWORD_CANARIES = (
-    _AUTH_PASSWORD, _WRONG_PASSWORD, _AUTHORIZATION.split()[1], _WRONG_AUTHORIZATION.split()[1],
+_WRONG_USER_AUTHORIZATION = _basic_auth(_AUTH_PASSWORD, _WRONG_USER)
+_AUTH_CANARIES = (
+    _AUTH_USER, _WRONG_USER, _AUTH_PASSWORD, _WRONG_PASSWORD,
+    *[header.removeprefix("Basic ") for header in (_AUTHORIZATION, _WRONG_AUTHORIZATION, _WRONG_USER_AUTHORIZATION)],
 )
+_PRIVATE_CANARIES = (_QUERY_CANARY, _REFERER_CANARY, _HEADER_CANARY, *_AUTH_CANARIES)
 _CREDENTIAL_HEADERS = {
     "Authorization": _AUTHORIZATION,
     "Proxy-Authorization": _HEADER_CANARY,
@@ -131,6 +134,7 @@ def _local_config(name, dash_port, tile_port, proxy_port, flags, *, auth_file=No
     config = re.sub(r"(?m)^(\s*listen\s+)(?:(?:127\.0\.0\.1|0\.0\.0\.0):)?(?:80|8000);",
                     rf"\g<1>127.0.0.1:{proxy_port};", config)
     if name == "nginx.synthetic.conf":
+        config = config.replace("127.0.0.1:8002", f"127.0.0.1:{_free_port()}")
         return config.replace(_AUTH_FILE, json.dumps(str(auth_file)))
     temp_paths = "\n    client_body_temp_path client_body_temp;"
     for module in ("proxy", "fastcgi", "uwsgi", "scgi"):
@@ -271,10 +275,9 @@ class ProxyLogPrivacyTest(unittest.TestCase):
                             with self.subTest(path=path):
                                 status, _, challenge = _get(proxy_port, path)
                                 self.assertEqual((status, challenge), (401, 'Basic realm="Synthetic Dashboard"'))
-                        status, _, challenge = _get(
-                            proxy_port, "/", headers={"Authorization": _WRONG_AUTHORIZATION},
-                        )
-                        self.assertEqual((status, challenge), (401, 'Basic realm="Synthetic Dashboard"'))
+                        for authorization in (_WRONG_AUTHORIZATION, _WRONG_USER_AUTHORIZATION):
+                            status, _, challenge = _get(proxy_port, "/", headers={"Authorization": authorization})
+                            self.assertEqual((status, challenge), (401, 'Basic realm="Synthetic Dashboard"'))
                         for path, expected in (
                             ("/", 200), ("/_dash-layout", 200), ("/report", 404), ("/openapi.json", 404),
                         ):
@@ -285,16 +288,24 @@ class ProxyLogPrivacyTest(unittest.TestCase):
                         self.assertEqual(_get(proxy_port, "/_dash-layout")[0], 200)
                 logs[name] = (log_dir, proxy_port)
 
+            if synthetic:
+                dash.terminate()
+                dash.wait(timeout=5)
+                self.assertEqual(_get(proxy_port, "/health", canary=False)[0], 500)
+
             tile.terminate()
             tile.wait(timeout=5)
             for name, (_, proxy_port) in logs.items():
                 with self.subTest(config=name):
-                    self.assertEqual(_get(proxy_port, "/health")[0], 502)
+                    if synthetic:
+                        self.assertEqual(_get(proxy_port, "/tiles/unavailable", headers=_CREDENTIAL_HEADERS)[0], 502)
+                    else:
+                        self.assertEqual(_get(proxy_port, "/health")[0], 502)
 
         if synthetic:
             for file in (dash_output, tile_output, output):
                 data = file.read_text()
-                for canary in (*_PRIVATE_CANARIES, *_PASSWORD_CANARIES):
+                for canary in _PRIVATE_CANARIES:
                     self.assertNotIn(canary, data)
         return {name: ((folder / "access.log").read_text(), (folder / "error.log").read_text())
                 for name, (folder, _) in logs.items()}
@@ -317,9 +328,9 @@ class ProxyLogPrivacyTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             logs = self.capture_proxy_logs(Path(directory), synthetic=True)
         access, errors = logs["nginx.synthetic.conf"]
-        for canary in (*_PRIVATE_CANARIES, *_PASSWORD_CANARIES):
+        for canary in _PRIVATE_CANARIES:
             self.assertNotIn(canary, access)
-        for canary in _PASSWORD_CANARIES:
+        for canary in _AUTH_CANARIES:
             self.assertNotIn(canary, errors)
         for canary in (_QUERY_CANARY, _REFERER_CANARY):
             # Prove the native sink still gets the full failed request, so a
@@ -327,7 +338,7 @@ class ProxyLogPrivacyTest(unittest.TestCase):
             self.assertIn(canary, errors)
         rows = [json.loads(line) for line in access.splitlines()]
         failures = [row for row in rows if row["status"] == "502"]
-        self.assertEqual([(row["route"], row["upstream_status"]) for row in failures], [("health", "502")])
+        self.assertEqual([(row["route"], row["upstream_status"]) for row in failures], [("tiles", "502")])
         dash_successes = Counter(
             row["method"] for row in rows
             if row["route"] == "dash" and row["status"] == row["upstream_status"] == "200"

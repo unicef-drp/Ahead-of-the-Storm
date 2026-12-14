@@ -33,6 +33,11 @@ app.layout = html.Main([
 ])
 
 
+@app.server.get("/health")
+def health():
+    return "", 204
+
+
 def select_forecast(run):
     if not isinstance(run, str) or run not in FORECASTS:
         return None, "No synthetic forecast selected."

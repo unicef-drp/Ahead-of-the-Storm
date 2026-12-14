@@ -60,5 +60,5 @@ RUN --network=none --mount=type=bind,source=tests,target=/app/tests \
         -k test_synthetic_
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-    CMD ["python", "-c", "from http.client import HTTPConnection; import sys; c = HTTPConnection('127.0.0.1', 8000, timeout=2); c.request('GET', '/health'); healthy = c.getresponse().status == 200; c.close(); c = HTTPConnection('127.0.0.1', 8050, timeout=2); c.request('GET', '/'); sys.exit(not healthy or c.getresponse().status != 200)"]
+    CMD ["python", "-c", "from http.client import HTTPConnection; import sys; c = HTTPConnection('127.0.0.1', 8000, timeout=2); c.request('GET', '/'); auth_required = c.getresponse().status == 401; c.close(); c.request('GET', '/health'); sys.exit(not auth_required or c.getresponse().status != 200)"]
 ENTRYPOINT ["/bin/bash", "/app/synthetic_entrypoint.sh"]
