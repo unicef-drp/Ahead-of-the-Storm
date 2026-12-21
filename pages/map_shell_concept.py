@@ -5,6 +5,7 @@ a MapLibre/Leaflet dual-layer map for base-layer rendering, zoom/pan, and
 basemap switching, plus its own independently-built topbar/footer
 (_topbar(), _compact_footer()) rather than a shared header/AppShell module.
 """
+import unicodedata
 import functools
 import hashlib
 import json
@@ -605,8 +606,8 @@ _TRANSLATIONS = {
             "Pronóstico de ciclón tropical por conjunto de ECMWF (51 miembros + control), ECMWF Open Data",
         "ECMWF ensemble forecast, 10m wind gust (10fg field)":
             "Pronóstico por conjunto de ECMWF, ráfaga de viento a 10 m (campo 10fg)",
-        "GloFAS v4.0 ensemble forecast (Copernicus CEMS) x JRC Global River Flood Hazard Maps v2.1":
-            "Pronóstico por conjunto de GloFAS v4.0 (Copernicus CEMS) combinado con los Mapas Globales de "
+        "GloFAS v5.0 ensemble forecast (Copernicus CEMS) x JRC Global River Flood Hazard Maps v2.1":
+            "Pronóstico por conjunto de GloFAS v5.0 (Copernicus CEMS) combinado con los Mapas Globales de "
             "Riesgo de Inundación Fluvial del JRC v2.1",
         "ECMWF ensemble forecast, total precipitation (tp field)":
             "Pronóstico por conjunto de ECMWF, precipitación total (campo tp)",
@@ -718,6 +719,26 @@ _TRANSLATIONS = {
         "Real per-hazard split unavailable for this selection — Tropical Cyclone and Flood contributions cannot be separated right now.": "División real por peligro no disponible para esta selección — las contribuciones de Ciclón Tropical e Inundación no se pueden separar en este momento.",
         "Real per-hazard split unavailable for this selection: River Flooding and Rainfall contributions cannot be separated right now.": "División real por peligro no disponible para esta selección: las contribuciones de Inundación Fluvial y Precipitación no se pueden separar en este momento.",
         "Real per-member Tropical Cyclone only / Both / Flood only split of each value.": "División real por miembro de cada valor en Solo Ciclón Tropical / Ambos / Solo Inundación.",
+        # Country names (PIPELINE_COUNTRIES COUNTRY_NAME), added for countries missing above
+        "Benin": "Benín",
+        "French Polynesia": "Polinesia Francesa",
+        "Guyana": "Guyana",
+        "Kenya": "Kenia",
+        "Mauritania": "Mauritania",
+        "Panama": "Panamá",
+        "Senegal": "Senegal",
+        "Sierra Leone": "Sierra Leona",
+        "Suriname": "Surinam",
+        "Bonaire, Sint Eustatius and Saba": "Bonaire, San Eustaquio y Saba",
+        "Colombia": "Colombia",
+        "Ecuador": "Ecuador",
+        "Japan": "Japón",
+        "Papua New Guinea": "Papúa Nueva Guinea",
+        "Puerto Rico": "Puerto Rico",
+        "Solomon Islands": "Islas Salomón",
+        "Sri Lanka": "Sri Lanka",
+        "Taiwan": "Taiwán",
+        "Venezuela, Bolivarian Republic of": "Venezuela (República Bolivariana de)",
     },
     "fr": {
         "N/A": "N/D",
@@ -902,8 +923,8 @@ _TRANSLATIONS = {
             "Prévision d'ensemble de cyclone tropical ECMWF (51 membres + membre de contrôle), ECMWF Open Data",
         "ECMWF ensemble forecast, 10m wind gust (10fg field)":
             "Prévision d'ensemble ECMWF, rafale de vent à 10 m (champ 10fg)",
-        "GloFAS v4.0 ensemble forecast (Copernicus CEMS) x JRC Global River Flood Hazard Maps v2.1":
-            "Prévision d'ensemble GloFAS v4.0 (Copernicus CEMS) combinée aux cartes mondiales de risque "
+        "GloFAS v5.0 ensemble forecast (Copernicus CEMS) x JRC Global River Flood Hazard Maps v2.1":
+            "Prévision d'ensemble GloFAS v5.0 (Copernicus CEMS) combinée aux cartes mondiales de risque "
             "d'inondation fluviale du JRC v2.1",
         "ECMWF ensemble forecast, total precipitation (tp field)":
             "Prévision d'ensemble ECMWF, précipitations totales (champ tp)",
@@ -1015,6 +1036,26 @@ _TRANSLATIONS = {
         "Real per-hazard split unavailable for this selection — Tropical Cyclone and Flood contributions cannot be separated right now.": "Répartition réelle par risque indisponible pour cette sélection — les contributions du Cyclone tropical et de l'Inondation ne peuvent pas être séparées pour le moment.",
         "Real per-hazard split unavailable for this selection: River Flooding and Rainfall contributions cannot be separated right now.": "Répartition réelle par risque indisponible pour cette sélection : les contributions de l'Inondation fluviale et des Précipitations ne peuvent pas être séparées pour le moment.",
         "Real per-member Tropical Cyclone only / Both / Flood only split of each value.": "Répartition réelle par membre entre Cyclone tropical seulement / Les deux / Inondation seulement pour chaque valeur.",
+        # Country names (PIPELINE_COUNTRIES COUNTRY_NAME), added for countries missing above
+        "Benin": "Bénin",
+        "French Polynesia": "Polynésie française",
+        "Guyana": "Guyana",
+        "Kenya": "Kenya",
+        "Mauritania": "Mauritanie",
+        "Panama": "Panama",
+        "Senegal": "Sénégal",
+        "Sierra Leone": "Sierra Leone",
+        "Suriname": "Suriname",
+        "Bonaire, Sint Eustatius and Saba": "Bonaire, Saint-Eustache et Saba",
+        "Colombia": "Colombie",
+        "Ecuador": "Équateur",
+        "Japan": "Japon",
+        "Papua New Guinea": "Papouasie-Nouvelle-Guinée",
+        "Puerto Rico": "Porto Rico",
+        "Solomon Islands": "Îles Salomon",
+        "Sri Lanka": "Sri Lanka",
+        "Taiwan": "Taïwan",
+        "Venezuela, Bolivarian Republic of": "Venezuela (République bolivarienne du)",
     },
     "bn": {
         "N/A": "প্রযোজ্য নয়",
@@ -1197,8 +1238,8 @@ _TRANSLATIONS = {
             "ECMWF এনসেম্বল ক্রান্তীয় ঘূর্ণিঝড় পূর্বাভাস (৫১ সদস্য + কন্ট্রোল), ECMWF Open Data",
         "ECMWF ensemble forecast, 10m wind gust (10fg field)":
             "ECMWF এনসেম্বল পূর্বাভাস, ১০ মিটার বায়ু ঝাপটা (10fg ফিল্ড)",
-        "GloFAS v4.0 ensemble forecast (Copernicus CEMS) x JRC Global River Flood Hazard Maps v2.1":
-            "GloFAS v4.0 এনসেম্বল পূর্বাভাস (Copernicus CEMS) x JRC গ্লোবাল রিভার ফ্লাড হ্যাজার্ড ম্যাপস v2.1",
+        "GloFAS v5.0 ensemble forecast (Copernicus CEMS) x JRC Global River Flood Hazard Maps v2.1":
+            "GloFAS v5.0 এনসেম্বল পূর্বাভাস (Copernicus CEMS) x JRC গ্লোবাল রিভার ফ্লাড হ্যাজার্ড ম্যাপস v2.1",
         "ECMWF ensemble forecast, total precipitation (tp field)":
             "ECMWF এনসেম্বল পূর্বাভাস, মোট বৃষ্টিপাত (tp ফিল্ড)",
         "No real data pipeline yet — preview only": "এখনও কোনো প্রকৃত ডেটা পাইপলাইন নেই — শুধুমাত্র প্রিভিউ",
@@ -1308,6 +1349,26 @@ _TRANSLATIONS = {
         "Real per-hazard split unavailable for this selection — Tropical Cyclone and Flood contributions cannot be separated right now.": "এই নির্বাচনের জন্য প্রতি-ঝুঁকি প্রকৃত বিভাজন উপলব্ধ নেই — গ্রীষ্মমন্ডলীয় ঘূর্ণিঝড় এবং বন্যার অবদান এই মুহূর্তে আলাদা করা যাচ্ছে না।",
         "Real per-hazard split unavailable for this selection: River Flooding and Rainfall contributions cannot be separated right now.": "এই নির্বাচনের জন্য প্রতি-ঝুঁকি প্রকৃত বিভাজন উপলব্ধ নেই: নদীর বন্যা এবং বৃষ্টিপাতের অবদান এই মুহূর্তে আলাদা করা যাচ্ছে না।",
         "Real per-member Tropical Cyclone only / Both / Flood only split of each value.": "প্রতিটি মানের প্রকৃত প্রতি-সদস্য শুধু গ্রীষ্মমন্ডলীয় ঘূর্ণিঝড় / উভয়ই / শুধু বন্যা বিভাজন।",
+        # Country names (PIPELINE_COUNTRIES COUNTRY_NAME), added for countries missing above
+        "Benin": "বেনিন",
+        "French Polynesia": "ফরাসি পলিনেশিয়া",
+        "Guyana": "গায়ানা",
+        "Kenya": "কেনিয়া",
+        "Mauritania": "মৌরিতানিয়া",
+        "Panama": "পানামা",
+        "Senegal": "সেনেগাল",
+        "Sierra Leone": "সিয়েরা লিওন",
+        "Suriname": "সুরিনাম",
+        "Bonaire, Sint Eustatius and Saba": "বোনেয়ার, সিন্ট ইউস্টেশিয়াস ও সাবা",
+        "Colombia": "কলম্বিয়া",
+        "Ecuador": "ইকুয়েডর",
+        "Japan": "জাপান",
+        "Papua New Guinea": "পাপুয়া নিউ গিনি",
+        "Puerto Rico": "পুয়ের্তো রিকো",
+        "Solomon Islands": "সলোমন দ্বীপপুঞ্জ",
+        "Sri Lanka": "শ্রীলঙ্কা",
+        "Taiwan": "তাইওয়ান",
+        "Venezuela, Bolivarian Republic of": "ভেনেজুয়েলা (বলিভারীয় প্রজাতন্ত্র)",
     },
 }
 
@@ -1954,6 +2015,22 @@ def _language_switcher(lang):
 # region and the flexible ad-hoc multi-select both stay available from one
 # control: pick "ECA" for the aggregate, or pick "Saint Lucia" on its own, or
 # mix both.
+def _label_sort_key(label):
+    """Alphabetical order of a displayed label in the current language. Latin-script
+    languages ignore case and accents (so "Panamá" sorts as Panama and "Équateur" as
+    Equateur). Bengali is ordered by code point, which follows the Bengali alphabet;
+    its vowel signs are combining marks and must not be stripped.
+    """
+    if _LANG == "bn":
+        return label
+    decomposed = unicodedata.normalize("NFKD", label)
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch)).casefold()
+
+
+def _sorted_by_label(items):
+    return sorted(items, key=lambda item: _label_sort_key(item["label"]))
+
+
 def _country_options():
     """Real country/region dropdown, built from get_active_countries()
     (PIPELINE_COUNTRIES) at module import time. COUNTRY_NAME is used as both value and
@@ -1966,12 +2043,12 @@ def _country_options():
     is_region = _countries_df['IS_REGION'] if 'IS_REGION' in _countries_df.columns else False
     regions_df = _countries_df[is_region == True]
     countries_only_df = _countries_df[is_region != True]
-    country_items = [{"value": r['COUNTRY_NAME'], "label": _t(r['COUNTRY_NAME'])}
-                      for _, r in countries_only_df.iterrows()]
+    country_items = _sorted_by_label([{"value": r['COUNTRY_NAME'], "label": _t(r['COUNTRY_NAME'])}
+                                      for _, r in countries_only_df.iterrows()])
     groups = [{"group": _t("Countries"), "items": country_items}]
     if not regions_df.empty:
-        region_items = [{"value": r['COUNTRY_NAME'], "label": _t(r['COUNTRY_NAME'])}
-                         for _, r in regions_df.iterrows()]
+        region_items = _sorted_by_label([{"value": r['COUNTRY_NAME'], "label": _t(r['COUNTRY_NAME'])}
+                                         for _, r in regions_df.iterrows()])
         groups.append({"group": _t("Regions"), "items": region_items})
     return groups
 
@@ -4862,7 +4939,7 @@ def _active_storms_section(countries=None, date=None, run=None, resolved_storm=N
 #     control, NOT TIGGE).
 #   - Gust: same ECMWF ensemble, 10m wind gust (10fg) field
 #     (.../11_tc_gust_envelope_tables.sql:17-19).
-#   - River Flooding: GloFAS v4.0 ensemble forecast (Copernicus CEMS)
+#   - River Flooding: GloFAS v5.0 ensemble forecast (Copernicus CEMS)
 #     matched against JRC's Global River Flood Hazard Maps v2.1
 #     (.../10_glofas_tables.sql:12,45-46).
 #   - Rainfall: same ECMWF ensemble, total precipitation (tp) field
@@ -4891,7 +4968,7 @@ _LAYER_DATA_SOURCES = {
     "tracks": "ECMWF ensemble tropical cyclone forecast (51 members + control), ECMWF Open Data",
     "wind": "ECMWF ensemble tropical cyclone forecast (51 members + control), ECMWF Open Data",
     "gust": "ECMWF ensemble forecast, 10m wind gust (10fg field)",
-    "river": "GloFAS v4.0 ensemble forecast (Copernicus CEMS) x JRC Global River Flood Hazard Maps v2.1",
+    "river": "GloFAS v5.0 ensemble forecast (Copernicus CEMS) x JRC Global River Flood Hazard Maps v2.1",
     "rain": "ECMWF ensemble forecast, total precipitation (tp field)",
     "surge": "No real data pipeline yet — preview only",
     "schools": "UNICEF Giga school-location API",
